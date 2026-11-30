@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Inventaire Chimique — Materianova</title>
+    <link rel="icon" href="favicon.svg?v=3" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css?v=34" />
+    <!-- Charge AVANT la feuille de style et de facon synchrone : le theme est applique
+         pendant l'analyse du <head>, donc pas de flash blanc au chargement en sombre. -->
+    <script src="theme.js?v=1"></script>
+  </head>
+  <!-- app-screen : mise en page pleine hauteur, tout tient dans un ecran, seul le tableau
+       defile. Classe portee par cette page uniquement — icpe.html et metrics.html partagent
+       styles.css et doivent garder un defilement normal. -->
+  <body class="app-screen">
+    <!-- ① IDENTITE + navigation APPLICATIVE (on change de page). A ne pas confondre avec la
+         pagination (bande ⑤), qui navigue dans les donnees d'une meme page. -->
+    <header class="site-header">
+      <a href="./" class="logo-link">
+        <img
+          src="https://www.materianova.be/app/uploads/2024/07/logo.mano_R_and_D.svg"
+          alt="Materianova"
+          class="site-logo"
+        />
+      </a>
+      <nav class="site-nav" aria-label="Navigation principale">
+        <a href="./" class="active" aria-current="page">Inventaire</a>
+        <a href="icpe.html">ICPE</a>
+        <a href="stock.html">Stock</a>
+        <a href="print.html">Impression</a>
+        <a href="metrics.html">Métriques</a>
+      </nav>
+      <button id="help-btn" class="help-btn" aria-label="Aide" title="Aide (?)">?</button>
+      <button id="theme-toggle" class="theme-toggle" aria-label="Basculer clair/sombre">🌙</button>
+    </header>
+
+    <!-- Notification d'import : position fixe, hors du flux des 5 bandes. -->
+    <div class="upload-status" id="upload-status"></div>
+
+    <main class="shell">
+      <!-- SEPARATION DES RESPONSABILITES — une bande = une responsabilite, position stable :
+           ① identite + navigation applicative (site-header)  ② agir sur les donnees
+           ③ configurer l'affichage  ④ donnees + tri  ⑤ se situer + naviguer dans les donnees
+           Les ecarts intra-groupe (8px) sont volontairement plus serres que les ecarts
+           inter-groupes (24px) : sans cette difference, aucun regroupement n'est perceptible. -->
+
+      <!-- ② AGIR sur les donnees : chercher (frequent, a gauche) puis agir (rare, a droite).
+           Les imports IN/OUT sont des ACTIONS : ils rejoignent « + » et « Exporter » plutot
+           que de rester dans le bandeau d'identite. upload.js les cible par data-dest, pas
+           par position : le deplacement ne demande aucune modification du script. -->
+      <section class="controls">
+        <label for="search" class="search-label">Rechercher</label>
+        <input
+          id="search"
+          type="search"
+          placeholder="CAS, nom, pictogrammes…  ( / pour y accéder)"
+          autocomplete="off"
+        />
+        <div class="meta" id="meta"></div>
+        <div class="controls-actions">
+          <label class="upload-btn upload-in" title="Importer une vidéo d'entrée">
+            <input type="file" accept="video/*" data-dest="Chemicals_IN" hidden />
+            <span>⬇ IN</span>
+          </label>
+          <label class="upload-btn upload-out" title="Importer une vidéo de sortie">
+            <input type="file" accept="video/*" data-dest="Chemicals_OUT" hidden />
+            <span>⬆ OUT</span>
+          </label>
+          <!-- Ajout d'une SDS : vivait dans la barre d'etat, ou il avait l'aspect des compteurs
+               non cliquables. C'est une ACTION, il rejoint donc les autres ici.
+               Classe btn-sds et PAS upload-btn : upload.js branche l'envoi video IN/OUT sur
+               tout `.upload-btn input`, un PDF partirait alors aussi comme video.
+               L'id stats-sds et .sds-count sont gardes : app.js y ecrit le compteur. -->
+          <label class="btn-sds" id="stats-sds" title="Ajouter une SDS (PDF)">
+            <span class="sds-count">SDS 0</span>
+            <span class="sds-plus" aria-hidden="true">+</span>
+            <input type="file" accept=".pdf" id="sds-upload-input" class="visually-hidden" />
+          </label>
+          <button id="add-entry-btn" class="btn-add btn-export hidden" title="Ajouter une entree">+</button>
+          <button id="export-btn" class="btn-export" title="Exporter les noms pour LLM">Exporter</button>
+        </div>
+      </section>
+
+      <!-- ③ CONFIGURER l'affichage : le libelle nomme la zone, sinon les pastilles flottent
+           sans dire de quoi elles parlent. -->
+      <div class="columns-bar">
+        <span class="columns-label" id="columns-label">Colonnes</span>
+        <!-- Boutons de visibilite generes dynamiquement par app.js (initToggleButtons). -->
+        <div class="toggle-row" id="toggle-row" role="group" aria-labelledby="columns-label"></div>
+        <!-- Bascule compact <-> hauteur auto. Hors de #toggle-row, qui est reconstruit a
+             partir des colonnes : ce bouton ne porte pas sur une colonne. -->
+        <button
+          type="button"
+          id="row-height-btn"
+          class="toggle-btn row-height-btn"
+          aria-pressed="false"
+          title="Afficher le contenu entier des cellules"
+        >↕ Hauteur auto</button>
+      </div>
+
+      <!-- ④ DONNEES : le tri vit dans les en-tetes, au plus pres de ce qu'il trie. -->
+      <section class="table-wrap" id="main-table-wrap">
+        <table id="table">
+          <thead id="thead"></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </section>
+
+      <!-- ⑤ SE SITUER + NAVIGUER dans les donnees. Sous le tableau : c'est la que l'oeil
+           cherche une pagination, et elle reste visible puisque la page ne defile pas. -->
+      <div class="statusbar">
+        <div class="stats-row">
+          <span class="stats" id="stats">0 ligne</span>
+          <span class="stats" id="stats-cas">CAS 0</span>
+          <span class="stats" id="stats-risques">Risques 0</span>
+        </div>
+        <nav class="pager" aria-label="Pagination des résultats">
+          <button type="button" class="pager-btn pager-prev">◀ Précédent</button>
+          <span class="pager-info"></span>
+          <button type="button" class="pager-btn pager-next">Suivant ▶</button>
+          <label class="pager-size">
+            <span>par page</span>
+            <select class="pager-size-select">
+              <option value="100">100</option>
+              <option value="200" selected>200</option>
+              <option value="500">500</option>
+            </select>
+          </label>
+        </nav>
+      </div>
+    </main>
+
+    <!-- Pied de page retire ici (70px purement decoratifs). Conserve sur icpe.html et
+         metrics.html, qui gardent un defilement normal. -->
+
+    <!-- Edit Modal -->
+    <div id="edit-modal" class="modal hidden">
+      <div class="modal-content">
+        <h2 id="edit-modal-title">Modifier l'entree</h2>
+
+        <!-- Etape 1 (creation seulement) : reprendre un flacon existant comme modele.
+             L'unite proposee est le couple (nom, CAS) : le meme CAS sous deux noms
+             donne deux modeles, car ce qu'on clone est un contenant, pas une molecule. -->
+        <div id="picker-step" class="picker hidden">
+          <input id="picker-input" type="search" class="picker-input" autocomplete="off"
+                 role="combobox" aria-expanded="false" aria-controls="picker-list"
+                 aria-autocomplete="list" aria-label="Rechercher un produit existant"
+                 placeholder="Nom, numero CAS ou code produit..." />
+          <div class="picker-panels">
+            <ul id="picker-list" class="picker-list" role="listbox"
+                aria-label="Produits deja inventories"></ul>
+            <div id="picker-detail" class="picker-detail"></div>
+          </div>
+          <p id="picker-count" class="picker-count" role="status"></p>
+          <div class="modal-actions">
+            <button type="button" class="btn-save" id="picker-take" disabled
+                    onclick="EditModal.take()">Reprendre cette fiche</button>
+            <button type="button" class="btn-cancel" onclick="EditModal.blank()">Fiche vierge</button>
+            <button type="button" class="btn-cancel" onclick="EditModal.close()">Annuler</button>
+          </div>
+        </div>
+
+        <!-- Etape 2 : le formulaire, inchange. -->
+        <div id="form-step">
+          <form id="edit-form">
+            <!-- Fields generated by edit.js -->
+          </form>
+          <div id="edit-status" class="edit-status hidden"></div>
+          <div class="modal-actions">
+            <button type="button" class="btn-save" onclick="EditModal.save()">Enregistrer</button>
+            <button type="button" class="btn-cancel" onclick="EditModal.close()">Annuler</button>
+            <button type="button" class="btn-cancel" id="edit-print-btn" onclick="EditModal.printLabel()">Étiquette</button>
+            <button type="button" class="btn-delete" onclick="EditModal.delete()">Supprimer</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ordre significatif : edit.js pose window.EDIT_ENABLED puis redeclenche le rendu
+         defini par app.js. -->
+    <script src="app.js?v=24"></script>
+    <script src="edit.js?v=9"></script>
+    <script src="upload.js?v=6"></script>
+      <script src="help.js?v=1"></script>
+  </body>
+</html>

@@ -1,0 +1,86 @@
+# =============================================================================
+# Depot de CODE uniquement. Les donnees d'inventaire, les fiches de securite et
+# les environnements restent hors du depot : 750 Mo au total, dont ~1,7 Mo de
+# code. Ce fichier est ce qui separe les deux.
+# =============================================================================
+
+# --- Environnements Python ---------------------------------------------------
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# --- Bases de donnees --------------------------------------------------------
+# inventory.sqlite contient l'inventaire reel ; edit_log y journalise des
+# adresses IP et metrics.sqlite trace les requetes. Rien de tout cela ne doit
+# quitter la machine. Les sauvegardes sont geres par backup_db.py (tache
+# InventoryBackup), pas par git.
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3
+*.db
+backups/
+*.pre-refproj-*.sqlite
+
+# --- Donnees d'inventaire ----------------------------------------------------
+# Tous les CSV du projet sont des exports d'inventaire (produits, emplacements,
+# et jusqu'a des prenoms de collegues dans les noms de fichiers).
+*.csv
+place/
+inventory_backup_*.csv
+
+# --- Fiches de donnees de securite (FDS/SDS) ---------------------------------
+# ~261 Mo de PDF fournisseurs : documents tiers sous droits, a ne pas rediffuser.
+SDS/
+SDSMAJ/
+SDS_archive_*/
+Chemicals_IN/
+RENOUVEL2/
+*.pdf
+
+# --- Images du pipeline OCR --------------------------------------------------
+# Photos d'etiquettes de flacons : donnees d'entree, pas du code.
+INBOX/
+PROCESS/
+DONE/
+ERROR/
+pictures/
+samples/
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.heic
+# Exception : les 9 pictogrammes GHS de l'interface font partie du code.
+!server_display/static/pictograms/*.svg
+
+# --- Journaux et sorties temporaires -----------------------------------------
+*.log
+output.csv
+audit_*.txt
+*.tmp
+*.bak
+*.orig
+static.backup-*/
+*.backup-*/
+
+# --- Consignes locales -------------------------------------------------------
+# Methodologie personnelle, explicitement hors depot.
+CLAUDE.local.md
+
+# --- Systeme -----------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Sauvegardes locales des promotions exp -> prod (deploy/Promote-*.ps1) ---
+promo-backup-*/
+*.pre-promo-*
+*.pre-resync-*
+
+# Partage de sauvegarde hors-machine (chemin interne, jamais versionne)
+server_display/backup_remote_dir.txt

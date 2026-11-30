@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Stock par produit — Materianova</title>
+    <link rel="icon" href="favicon.svg?v=3" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css?v=34" />
+    <!-- Charge AVANT la feuille de style et de facon synchrone : le theme est applique
+         pendant l'analyse du <head>, donc pas de flash blanc au chargement en sombre.
+         icpe.html et metrics.html ne le chargent pas et restent en clair ; cette page
+         suit le theme de l'inventaire. -->
+    <script src="theme.js?v=1"></script>
+  </head>
+  <!-- Pas de classe app-screen : cette page se lit de haut en bas (cartes, tableau, notes)
+       et garde un defilement normal. Seul le tableau defile en interne, via le
+       max-height: 70vh de .table-wrap, ce qui active le `position: sticky` des `th`. -->
+  <body>
+    <header class="site-header">
+      <a href="./" class="logo-link">
+        <img
+          src="https://www.materianova.be/app/uploads/2024/07/logo.mano_R_and_D.svg"
+          alt="Materianova"
+          class="site-logo"
+        />
+      </a>
+      <nav class="site-nav" aria-label="Navigation principale">
+        <a href="./">Inventaire</a>
+        <a href="icpe.html">ICPE</a>
+        <a href="stock.html" class="active" aria-current="page">Stock</a>
+        <a href="print.html">Impression</a>
+        <a href="metrics.html">Métriques</a>
+      </nav>
+      <button id="help-btn" class="help-btn" aria-label="Aide" title="Aide (?)">?</button>
+      <button id="theme-toggle" class="theme-toggle" aria-label="Basculer clair/sombre">🌙</button>
+    </header>
+
+    <main class="shell">
+      <section class="hero">
+        <div>
+          <div class="eyebrow">Inventaire chimie</div>
+          <h1>Stock par produit</h1>
+          <p>Combien possede-t-on de chaque produit, tous flacons confondus</p>
+        </div>
+        <a href="./" class="btn-back">← Retour à l'inventaire</a>
+      </section>
+
+      <section class="metrics-grid" id="stock-cards" style="margin-top:16px;">
+        <div class="metric-card">
+          <div class="value" id="card-rows">-</div>
+          <div class="label">Flacons inventoriés</div>
+        </div>
+        <div class="metric-card">
+          <div class="value" id="card-groups">-</div>
+          <div class="label">Produits distincts</div>
+        </div>
+        <div class="metric-card">
+          <div class="value" id="card-mass">-</div>
+          <div class="label">Masse totale</div>
+        </div>
+        <div class="metric-card">
+          <div class="value" id="card-volume">-</div>
+          <div class="label">Volume total</div>
+        </div>
+      </section>
+
+      <section class="controls">
+        <label for="search" class="search-label">Filtrer</label>
+        <input id="search" type="search" placeholder="Nom ou CAS…" autocomplete="off" />
+        <div class="meta" id="meta"></div>
+      </section>
+
+      <!-- Boutons de visibilite generes dynamiquement par stock-app.js : les colonnes
+           d'emplacement dependent des donnees, les coder en dur ici les figerait. -->
+      <section class="stock-columns">
+        <span class="columns-label" id="columns-label">Colonnes</span>
+        <div class="toggle-row" id="toggle-row" role="group" aria-labelledby="columns-label"></div>
+      </section>
+
+      <section class="table-wrap">
+        <table id="stock-table">
+          <thead>
+            <tr id="stock-head"></tr>
+          </thead>
+          <tbody id="stock-tbody"></tbody>
+        </table>
+      </section>
+
+      <!-- Ces trois limites sont des proprietes des donnees, pas des defauts a corriger.
+           Les taire donnerait une page qui ment sur sa propre precision. -->
+      <section class="stock-notes">
+        <p>
+          <strong>Masse et volume ne s'additionnent pas.</strong> Une ligne d'inventaire porte
+          soit une masse, soit un volume, et aucune densité n'est enregistrée : les deux totaux
+          restent séparés. Un produit acheté en poudre <em>et</em> en solution affiche les deux.
+        </p>
+        <p>
+          <strong>Le nombre de flacons n'est pas comparable d'un emplacement à l'autre.</strong>
+          Depuis le recomptage du 2026-08-07, <em>galvano</em> est compté au flacon (~1,5 ligne
+          par produit) ; les autres emplacements restent proches d'une ligne par produit
+          (solgel 1,14 · SMPC 1,05 · chips 1,04).
+        </p>
+        <p id="note-no-qty"></p>
+        <p>
+          Les produits sont regroupés par numéro CAS, et par nom pour les lignes qui n'en portent
+          pas. Deux noms sous un même CAS fusionnent donc en un seul produit — le badge
+          <span class="alias-badge">+N</span> le signale et liste les autres noms au survol.
+        </p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-content">
+        <span>Inventaire Chimique</span>
+        <span class="footer-sep">|</span>
+        <a href="https://www.materianova.be" target="_blank" rel="noopener">Materianova</a>
+      </div>
+    </footer>
+
+    <script src="stock-app.js?v=3"></script>
+      <script src="help.js?v=1"></script>
+  </body>
+</html>

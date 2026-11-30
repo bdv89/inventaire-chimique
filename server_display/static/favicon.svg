@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Losange de danger GHS (vide) : cadre rouge, intérieur blanc -->
+  <path d="M32 5 L59 32 L32 59 L5 32 Z"
+        fill="#ffffff"
+        stroke="#e2231a"
+        stroke-width="9"
+        stroke-linejoin="round"/>
+</svg>

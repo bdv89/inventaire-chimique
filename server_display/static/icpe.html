@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Récapitulatif ICPE — Materianova</title>
+    <link rel="icon" href="favicon.svg?v=3" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css?v=34" />
+    <script src="theme.js?v=1"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a href="./" class="logo-link">
+        <img
+          src="https://www.materianova.be/app/uploads/2024/07/logo.mano_R_and_D.svg"
+          alt="Materianova"
+          class="site-logo"
+        />
+      </a>
+      <nav class="site-nav" aria-label="Navigation principale">
+        <a href="./">Inventaire</a>
+        <a href="icpe.html" class="active" aria-current="page">ICPE</a>
+        <a href="stock.html">Stock</a>
+        <a href="print.html">Impression</a>
+        <a href="metrics.html">Métriques</a>
+      </nav>
+      <button id="help-btn" class="help-btn" aria-label="Aide" title="Aide (?)">?</button>
+      <button id="theme-toggle" class="theme-toggle" aria-label="Basculer clair/sombre">🌙</button>
+      <div class="upload-buttons">
+        <label class="upload-btn upload-in">
+          <input type="file" accept="video/*" data-dest="Chemicals_IN" hidden />
+          <span>⬇ IN</span>
+        </label>
+        <label class="upload-btn upload-out">
+          <input type="file" accept="video/*" data-dest="Chemicals_OUT" hidden />
+          <span>⬆ OUT</span>
+        </label>
+      </div>
+    </header>
+    <div class="upload-status" id="upload-status"></div>
+
+    <main class="shell">
+      <section class="hero">
+        <div>
+          <div class="eyebrow">Inventaire chimie</div>
+          <h1>Récapitulatif ICPE</h1>
+          <p>Quantités par catégorie de danger et par emplacement</p>
+        </div>
+        <a href="./" class="btn-back">← Retour à l'inventaire</a>
+      </section>
+
+      <section class="table-wrap" id="icpe-section" style="margin-top:16px;">
+        <table id="icpe-table">
+          <thead>
+            <tr>
+              <th>Catégorie de danger</th>
+              <th style="text-align:right;">SMPC / Galvano</th>
+              <th style="text-align:right;">Sol-gel</th>
+              <th style="text-align:right;">Chips</th>
+              <th style="text-align:right;">TOTAL</th>
+            </tr>
+          </thead>
+          <tbody id="icpe-tbody"></tbody>
+        </table>
+      </section>
+
+      <section class="metrics-section" id="metrics-section">
+        <div class="metrics-title">Métriques d'utilisation</div>
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="value" id="metric-requests">-</div>
+            <div class="label">Requêtes totales</div>
+          </div>
+          <div class="metric-card">
+            <div class="value" id="metric-searches">-</div>
+            <div class="label">Recherches</div>
+          </div>
+          <div class="metric-card">
+            <div class="value" id="metric-sds">-</div>
+            <div class="label">SDS consultés</div>
+          </div>
+          <div class="metric-card">
+            <div class="value" id="metric-ips">-</div>
+            <div class="label">Utilisateurs réguliers</div>
+          </div>
+          <div class="metric-card">
+            <div class="value" id="metric-today">-</div>
+            <div class="label">Visiteurs aujourd'hui</div>
+          </div>
+        </div>
+        <a href="metrics.html" class="metrics-link">Voir les métriques détaillées →</a>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-content">
+        <span>Inventaire Chimique</span>
+        <span class="footer-sep">|</span>
+        <a href="https://www.materianova.be" target="_blank" rel="noopener">Materianova</a>
+      </div>
+    </footer>
+
+    <script src="icpe-app.js?v=5"></script>
+    <script src="upload.js?v=1"></script>
+      <script src="help.js?v=1"></script>
+  </body>
+</html>

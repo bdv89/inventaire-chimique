@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Impression — Materianova</title>
+    <link rel="icon" href="favicon.svg?v=3" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css?v=34" />
+    <link rel="stylesheet" href="print.css?v=2" />
+    <script src="theme.js?v=1"></script>
+    <!-- @page varie avec le format choisi (rouleau 50x25 ou planche A4) : print.js
+         reecrit ce bloc a chaque changement de format. -->
+    <style id="page-style">@page { size: A4; margin: 0; }</style>
+  </head>
+  <body>
+    <header class="site-header no-print">
+      <a href="./" class="logo-link">
+        <img
+          src="https://www.materianova.be/app/uploads/2024/07/logo.mano_R_and_D.svg"
+          alt="Materianova"
+          class="site-logo"
+        />
+      </a>
+      <nav class="site-nav" aria-label="Navigation principale">
+        <a href="./">Inventaire</a>
+        <a href="icpe.html">ICPE</a>
+        <a href="stock.html">Stock</a>
+        <a href="print.html" class="active" aria-current="page">Impression</a>
+        <a href="metrics.html">Métriques</a>
+      </nav>
+      <button id="help-btn" class="help-btn" aria-label="Aide" title="Aide (?)">?</button>
+      <button id="theme-toggle" class="theme-toggle" aria-label="Basculer clair/sombre">🌙</button>
+    </header>
+
+    <main class="shell print-shell no-print">
+      <div class="print-tabs" role="tablist">
+        <button type="button" class="print-tab active" data-tab="labels" role="tab">Étiquettes produits</button>
+        <button type="button" class="print-tab" data-tab="qr" role="tab">QR armoires</button>
+      </div>
+
+      <!-- ① ETIQUETTES PRODUITS : choisir les flacons, puis le format -->
+      <section id="tab-labels" class="print-panel">
+        <p class="print-notice">
+          Étiquette <strong>interne</strong> (flacon secondaire, transvasement, rappel des dangers).
+          Elle ne remplace pas l'étiquette CLP du fournisseur : il manque le nom et l'adresse du fournisseur et l'UFI.
+          Les données viennent de l'inventaire : vérifiez-les avant de coller l'étiquette.
+        </p>
+
+        <div class="print-grid">
+          <div class="print-col">
+            <h2>1. Choisir les flacons</h2>
+            <div class="print-row">
+              <input id="lbl-search" type="search" placeholder="Nom, CAS, code produit…" autocomplete="off" />
+              <select id="lbl-loc">
+                <option value="">— ou toute une armoire —</option>
+              </select>
+            </div>
+            <div class="print-row">
+              <span id="lbl-results-info" class="meta"></span>
+              <button type="button" class="btn-small" id="lbl-add-all">Tout ajouter</button>
+            </div>
+            <ul id="lbl-results" class="pick-list"></ul>
+          </div>
+
+          <div class="print-col">
+            <h2>2. Sélection <span id="basket-count" class="meta"></span></h2>
+            <ul id="basket" class="pick-list basket"></ul>
+            <div class="print-row">
+              <button type="button" class="btn-small" id="basket-clear">Vider</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ② QR ARMOIRES : une etiquette par emplacement normalise -->
+      <section id="tab-qr" class="print-panel hidden">
+        <p class="print-notice">
+          Le QR ouvre l'inventaire filtré sur l'armoire. Il ne fonctionne que sur le réseau local.
+          Il encode l'identifiant de l'armoire, pas son libellé : renommer une armoire ne demande pas de réimprimer son QR.
+        </p>
+        <div class="print-row">
+          <input id="qr-filter" type="search" placeholder="Filtrer les emplacements…" autocomplete="off" />
+          <button type="button" class="btn-small" id="qr-all">Tout cocher</button>
+          <button type="button" class="btn-small" id="qr-none">Tout décocher</button>
+        </div>
+        <ul id="qr-list" class="pick-list qr-list"></ul>
+      </section>
+
+      <!-- ③ FORMAT + IMPRESSION (commun aux deux onglets) -->
+      <section class="print-options">
+        <label>Format
+          <select id="opt-format"></select>
+        </label>
+        <label>Copies
+          <input id="opt-copies" type="number" min="1" max="50" value="1" />
+        </label>
+        <label title="Pour reprendre une planche deja entamee">Sauter
+          <input id="opt-skip" type="number" min="0" max="64" value="0" /> étiquettes
+        </label>
+        <label title="Calage de l'imprimante, en mm">Décalage X
+          <input id="opt-dx" type="number" step="0.5" value="0" />
+        </label>
+        <label>Y
+          <input id="opt-dy" type="number" step="0.5" value="0" />
+        </label>
+        <button type="button" class="btn-export" id="btn-print">Imprimer</button>
+        <span class="meta" id="qr-base-info"></span>
+      </section>
+    </main>
+
+    <!-- Apercu = ce qui sera imprime : memes dimensions en mm a l'ecran et sur papier,
+         c'est donc ici que l'ajustement du texte (print.js, fitLabel) est mesure. -->
+    <div id="preview" class="print-preview"></div>
+
+    <script src="print.js?v=2"></script>
+    <script src="help.js?v=1"></script>
+  </body>
+</html>
